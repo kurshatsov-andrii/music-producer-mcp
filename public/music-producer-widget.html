@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Музичний продюсер</title>
+<style>
+:root{color-scheme:light;--navy:#101b36;--blue:#2463eb;--gold:#f5c542;--muted:#65718a}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#f4f6fb;color:var(--navy);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif}
+main{max-width:760px;margin:auto;background:#fff;border:1px solid #e5e9f2;border-radius:20px;padding:22px;box-shadow:0 12px 34px #14213b0d}
+header{display:flex;gap:14px;align-items:center;margin-bottom:20px}.mark{width:48px;height:48px;border-radius:14px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-size:27px}h1{font-size:22px;margin:0}header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.tab{border:1px solid #dce2ee;background:#fff;color:var(--navy);padding:9px 13px;border-radius:999px;cursor:pointer;font-weight:600}.tab[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+label{display:block;font-weight:600;margin:13px 0 5px}input,textarea,select{width:100%;border:1px solid #d7deeb;border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--navy)}textarea{min-height:88px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.primary{margin-top:16px;border:0;border-radius:11px;padding:12px 18px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.primary:disabled{opacity:.55;cursor:wait}.hint{color:var(--muted);font-size:12px}.result{margin-top:18px;padding:14px;border-radius:12px;background:#f3f6fc;white-space:pre-wrap;overflow-wrap:anywhere;min-height:40px}.error{color:#b42318}
+@media(max-width:560px){body{padding:10px}main{padding:16px}.grid{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><div class="mark">♫</div><div><h1>Музичний продюсер</h1><p>Від задуму пісні до готового SUNO-промпту</p></div></header>
+<p>Обери етап, заповни відомі деталі й передай завдання музичному продюсеру.</p>
+<nav aria-label="Етапи створення пісні">
+<button class="tab" data-step="brief" aria-selected="true">1. Бриф</button>
+<button class="tab" data-step="lyrics" aria-selected="false">2. Текст</button>
+<button class="tab" data-step="stresses" aria-selected="false">3. Наголоси й акорди</button>
+<button class="tab" data-step="suno" aria-selected="false">4. SUNO Prompt</button>
+</nav>
+<section id="form-area"></section>
+<div class="hint">Плагін створює тексти, акорди та промпти. Аудіо генерується окремо в SUNO.</div>
+<div id="status" class="result" aria-live="polite">Заповни поля та натисни кнопку.</div>
+</main>
+<script>
+const area=document.querySelector('#form-area'),status=document.querySelector('#status');
+let step='brief',busy=false;
+const fields={
+brief:[['recipient','Для кого пісня?','text','Наприклад: для бігової спільноти'],['occasion','З якої нагоди?','text','Подія або привід'],['story','Історія та головна ідея','textarea','Опиши ключові образи, факти й емоції'],['language','Мова','select',['Українська','English','Інша']],['verses','Кількість куплетів','select',['2','3']],['required_phrases','Обов’язкові слова та фрази','textarea','Імена, назви, гасла'],['genre','Жанр','text','Pop, Rock, Folk…'],['mood','Настрій','text','Натхненний, ліричний, драйвовий'],['vocal','Вокал','text','Чоловічий, жіночий, дует']],
+lyrics:[['brief','Бриф пісні','textarea','Для кого, нагода, історія, мова та жанр'],['title','Назва пісні','text','Обрана назва'],['genre','Жанр','text','Музичний напрям'],['structure','Структура','text','Наприклад: Verse 1, Chorus, Verse 2, Chorus'],['required_phrases','Обов’язкові фрази','textarea','Що обов’язково має бути в тексті'],['draft_feedback','Побажання до тексту','textarea','Рими, стиль, правки']],
+stresses:[['lyrics','Текст пісні','textarea','Встав погоджений текст'],['output','Що підготувати','select',['both','stresses','chords']],['genre','Жанр','text','За бажанням'],['key','Тональність','text','Наприклад: Am, C major'],['vocal_range','Діапазон вокалу','text','За бажанням']],
+suno:[['brief','Бриф пісні','textarea','Коротко про пісню та її настрій'],['approved_lyrics','Затверджений текст','textarea','Необов’язково'],['genre','Жанр','text','Наприклад: pop rock'],['mood','Настрій','text','Емоція та атмосфера'],['vocal','Вокал','text','Чоловічий / жіночий / дует'],['instruments','Інструменти','text','Гітара, піаніно, ударні…'],['tempo_bpm','Темп (BPM)','number','Наприклад: 118']]
+};
+const names={brief:'build_song_brief',lyrics:'generate_song_lyrics',stresses:'add_stresses_and_chords',suno:'create_suno_prompt'};
+function render(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.step===step)));area.innerHTML='';const form=document.createElement('form');form.id='task-form';const grid=document.createElement('div');grid.className='grid';
+for(const [name,label,type,extra] of fields[step]){const wrap=document.createElement('div');const l=document.createElement('label');l.textContent=label;l.htmlFor=name;wrap.append(l);let el;if(type==='textarea'){el=document.createElement('textarea');el.placeholder=extra}else if(type==='select'){el=document.createElement('select');extra.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o)})}else{el=document.createElement('input');el.type=type;el.placeholder=extra;if(type==='number'){el.min=50;el.max=200}}el.name=name;el.id=name;wrap.append(el);grid.append(wrap)}
+form.append(grid);const btn=document.createElement('button');btn.className='primary';btn.type='submit';btn.textContent='Передати завдання';form.append(btn);form.addEventListener('submit',submit);area.append(form)}
+async function rpc(method,params){const id=(window.__rpcId=(window.__rpcId||0)+1);return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Час очікування відповіді минув')),45000);const listener=e=>{if(e.source!==parent||e.data?.jsonrpc!=='2.0'||e.data.id!==id)return;clearTimeout(timer);removeEventListener('message',listener);e.data.error?reject(new Error(e.data.error.message||'Помилка MCP')):resolve(e.data.result)};addEventListener('message',listener);parent.postMessage({jsonrpc:'2.0',id,method,params},'*')})}
+const ready=rpc('ui/initialize',{appInfo:{name:'music-producer',version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'}).then(()=>parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/initialized',params:{}},'*'));
+async function submit(e){e.preventDefault();if(busy)return;const data=Object.fromEntries(new FormData(e.currentTarget).entries());if(step==='brief'){data.bridge=false;data.final=false}if(step==='stresses'&&!data.output)data.output='both';if(step==='suno'&&data.tempo_bpm)data.tempo_bpm=Number(data.tempo_bpm);Object.keys(data).forEach(k=>{if(data[k]==='')delete data[k]});const btn=e.currentTarget.querySelector('button');busy=true;btn.disabled=true;btn.textContent='Обробляю…';status.className='result';status.textContent='Надсилаю завдання…';try{await ready;const result=await rpc('tools/call',{name:names[step],arguments:data});const text=(result?.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('\n\n');status.textContent=text||JSON.stringify(result,null,2)}catch(err){status.className='result error';status.textContent='Не вдалося виконати запит: '+err.message}finally{busy=false;btn.disabled=false;btn.textContent='Передати завдання'}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{step=b.dataset.step;render();status.textContent='Заповни поля та натисни кнопку.'}));render();
+</script></body></html>

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "music-producer",
+  "version": "1.0.0",
+  "description": "AI music producer for original lyrics, song briefs, Ukrainian stress marks, chord demos and SUNO prompts.",
+  "author": {"name": "Andrii Kurshatsov", "url": "https://github.com/kurshatsov-andrii"},
+  "homepage": "https://kurshatsov-andrii.github.io/music-producer-mcp/",
+  "keywords": ["music", "songwriting", "lyrics", "SUNO", "chords", "music production"],
+  "extensions": {"com.openai": {"interface": {
+    "displayName": "Музичний продюсер",
+    "shortDescription": "Створюй пісні та SUNO-промпти",
+    "longDescription": "Музичний продюсер допомагає створити оригінальну пісню від задуму до готового матеріалу для SUNO: збирає творчий бриф, пропонує жанр і назви, пише римовані тексти, додає українські наголоси й акорди, формує музичну концепцію та SUNO Prompt. Плагін створює текстові матеріали, а не аудіозаписи.",
+    "developerName": "Andrii Kurshatsov",
+    "category": "Creativity",
+    "websiteURL": "https://kurshatsov-andrii.github.io/music-producer-mcp/",
+    "privacyPolicyURL": "https://kurshatsov-andrii.github.io/music-producer-mcp/privacy",
+    "termsOfServiceURL": "https://kurshatsov-andrii.github.io/music-producer-mcp/terms",
+    "logo": "./public/avatar.png",
+    "composerIcon": "./public/avatar.png",
+    "defaultPrompt": [
+      "Допоможи створити оригінальну пісню для моєї події.",
+      "Напиши текст пісні у форматі SUNO з чіткими римами.",
+      "Додай українські наголоси, акорди та SUNO Prompt до мого тексту."
+    ]
+  }}}
+}

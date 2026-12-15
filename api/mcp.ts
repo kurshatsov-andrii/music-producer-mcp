@@ -26,6 +26,11 @@ function createServer() {
       bridge: z.boolean().default(false), final: z.boolean().default(false),
       required_phrases: z.string().optional(), genre: z.string().optional(), mood: z.string().optional(), vocal: z.string().optional()
     },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      openWorldHint: false
+    },
     _meta: uiMeta
   }, async (args) => {
     const missing: string[] = [];
@@ -46,7 +51,12 @@ function createServer() {
     inputSchema: {
       brief: z.string(), title: z.string().optional(), genre: z.string().optional(),
       structure: z.string().optional(), required_phrases: z.string().optional(), draft_feedback: z.string().optional()
-    }, _meta: uiMeta
+    }, annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      openWorldHint: false
+    },
+    _meta: uiMeta
   }, async (args) => ({ content: [{ type: "text", text: JSON.stringify({
     task: "write_original_song", inputs: args,
     instructions: ["Напиши оригінальний текст мовою з брифу; спочатку без наголосів.",
@@ -63,7 +73,12 @@ function createServer() {
     inputSchema: {
       lyrics: z.string(), output: z.enum(["stresses", "chords", "both"]).default("both"),
       genre: z.string().optional(), key: z.string().optional(), vocal_range: z.string().optional()
-    }, _meta: uiMeta
+    }, annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      openWorldHint: false
+    },
+    _meta: uiMeta
   }, async (args) => ({ content: [{ type: "text", text: JSON.stringify({
     task: "prepare_vocal_and_chord_demo", inputs: args,
     instructions: ["Наголоси став у кожному слові, де це потрібно: а́ е́ є́ и́ і́ ї́ о́ у́ ю́ я́. Не змінюй текст.",
@@ -80,7 +95,12 @@ function createServer() {
       brief: z.string(), approved_lyrics: z.string().optional(), genre: z.string().optional(),
       mood: z.string().optional(), vocal: z.string().optional(), instruments: z.string().optional(),
       tempo_bpm: z.number().int().min(50).max(200).optional(), language: z.string().default("English")
-    }, _meta: uiMeta
+    }, annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      openWorldHint: false
+    },
+    _meta: uiMeta
   }, async (args) => ({ content: [{ type: "text", text: JSON.stringify({
     task: "compose_suno_style_prompt", inputs: args,
     instructions: ["Створи конкретний SUNO Style of Music prompt, за замовчуванням англійською.",

@@ -45,8 +45,8 @@ function createServer() {
     }, null, 2) }] };
   });
 
-  registerAppTool(server, "prepare_song_lyrics", {
-    title: "Generate Song Lyrics",
+  registerAppTool(server, "build_lyrics_request", {
+    title: "Build Lyrics Request",
     description: "Передає творчі вимоги для написання оригінального тексту пісні у форматі SUNO.",
     inputSchema: {
       brief: z.string(), title: z.string().optional(), genre: z.string().optional(),
